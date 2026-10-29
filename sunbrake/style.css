@@ -1,7 +1,7 @@
 @charset "UTF-8";
 /*! 
  Theme Name:   Sunbrake
- Version:      1.0.40
+ Version:      1.0.44
  Description:  An innovative, easily customizable, multi-purpose theme, focused on empowering users to build astonishing WordPress websites. It is mainly designed for small businesses, startups, or personal portfolio websites and works perfectly with Kubio Page Builder which enriches the WordPress block editor with a variety of new blocks and advanced styling options to give you full design freedom.
  Author:       Extend Themes
  Author URI:   https://kubiobuilder.com
@@ -121,7 +121,7 @@ html.sunbrake-theme optgroup{font-weight:700}
 html.sunbrake-theme table{border-collapse:collapse;border-spacing:0}
 html.sunbrake-theme td,
 html.sunbrake-theme th{padding:0}
-html.sunbrake-theme :root{--kubio-system-fonts:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif}
+:root{--kubio-system-fonts:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif}
 html.sunbrake-theme *,
 html.sunbrake-theme :after,
 html.sunbrake-theme :before{box-sizing:inherit}
@@ -149,7 +149,7 @@ html.sunbrake-theme .kubio-theme-nav-full-width .h-section-grid-container,
 html.sunbrake-theme .kubio-theme-nav-full-width .wp-block-kubio-navigation-section__nav{padding:0 .5rem}}
 html.sunbrake-theme .content.page-content{position:relative}
 html.sunbrake-theme .shape-layer{background-size:cover}
-html.sunbrake-theme :root{--kubio-gap-fallback-half:20}
+:root{--kubio-gap-fallback-half:20}
 html.sunbrake-theme body h1>a,
 html.sunbrake-theme body h2>a,
 html.sunbrake-theme body h3>a,
@@ -1184,7 +1184,7 @@ html.sunbrake-theme p.has-fit-text{max-width:100%;overflow:hidden;transition:non
 html.sunbrake-theme .kubio-iframe .wp-block-icon svg,
 html.sunbrake-theme .wp-block-post-featured-image a:not(.extra-1),
 html.sunbrake-theme [data-kubio] .wp-block-icon svg{height:auto}
-html.sunbrake-theme :root{--old-wp-style-block-gap:var(--wp--style--block-gap)}
+:root{--old-wp-style-block-gap:var(--wp--style--block-gap)}
 html.sunbrake-theme [data-kubio] .wp-block-buttons,
 html.sunbrake-theme [data-kubio] .wp-block-gallery{--wp--style--block-gap:var(--old-wp-style-block-gap,1.2rem)}
 html.sunbrake-theme [class*=starter-content-section] .wp-block-image{margin-left:auto!important;margin-right:auto!important}
