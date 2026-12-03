@@ -7,7 +7,7 @@ function sunbrake_theme_print_footer_copyright( $short = false ) {
 	$copyright_class = "{$slug}-copyright";
 	?>
 	<div class="h-global-transition-all">
-		<p class="<?php echo esc_attr_e( $copyright_class ); ?>">
+		<p class="<?php echo esc_attr( $copyright_class ); ?>">
 
 			<?php if ( $short ) : ?>
 				&copy; <?php echo date( 'Y' ); ?> <?php bloginfo( 'blogname' ); ?>

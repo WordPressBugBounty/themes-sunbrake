@@ -1180,7 +1180,6 @@ var CustomizableVideoBackground = /*#__PURE__*/function (_VideoBackground) {
 
 
 
-
 _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFrontend.registerPlugin(_kube_slideshow_customizable_slideshow__WEBPACK_IMPORTED_MODULE_4__["default"]);
 _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFrontend.registerPlugin(_kube_video_background_customizable_video_background__WEBPACK_IMPORTED_MODULE_5__["default"]);
 
@@ -1218,7 +1217,6 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
   \****************************************************************************************/
 /***/ (() => {
 
-/* global jQuery, Colibri */
 (function ($, Colibri) {
   var className = 'downarrow';
 
@@ -1262,7 +1260,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
         this.$arrow.off('click.smooth-scroll tap.smooth-scroll');
       }
     },
-    reset: function reset(self) {},
+    reset: function reset() {},
     restart: function restart() {
       this.stop();
       this.start();
@@ -1297,7 +1295,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
    * https://github.com/bbarakaci/computed-style
    * Copyright (c) 2012 Burak Barakaci; Licensed MIT */
   var computedStyle = function () {
-    var computedStyle = {
+    var computedStyleApi = {
       getAll: function getAll(element) {
         return document.defaultView.getComputedStyle(element);
       },
@@ -1316,11 +1314,14 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
     };
 
     if (document.documentElement.currentStyle) {
-      computedStyle.getAll = computedStyle._getAllCurrentStyle;
+      computedStyleApi.getAll = computedStyleApi._getAllCurrentStyle;
     }
 
-    return computedStyle;
+    return computedStyleApi;
   }(); // End Computed Style. Modify whatever you want to.
+  // The sticky options ( mind, startAfterNode.selector ) come from the element's data-data, which is stored markup:
+  // Colibri.findBySelector() looks them up without ever building HTML ( @kubio/scripts find-by-selector.js ). Not an
+  // import: this file stays a plain script, and the themes bundle it next to their own Colibri.
 
 
   var mimicNode = function () {
@@ -1446,7 +1447,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
      * Returns true if the property is supported
      *
      * @param {string} prop Property name
-     * @return {boolean}
+     * @return {boolean} Whether the property is supported.
      */
     propertySupported: function propertySupported(prop) {
       // Supported property will return either inine style value or an empty string.
@@ -1458,7 +1459,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
      * Returns prefixed property name for js usage
      *
      * @param {string} prop Property name
-     * @return {string|null}
+     * @return {string|null} The property name, prefixed if needed, or null.
      */
     getJsProperty: function getJsProperty(prop) {
       // Try native property name first.
@@ -1493,7 +1494,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
      *
      * @param {string} prop  Property
      * @param {string} value Value name
-     * @return {string|null}
+     * @return {string|null} The supported value, prefixed if needed, or null.
      */
     getCssValue: function getCssValue(prop, value) {
       // Create dummy element to test value
@@ -1554,6 +1555,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
     var rect = child.getBoundingClientRect(); // If offset top is greater than 0 meand transformed element created a positioning context.
 
     if (rect.top > 0) {
+      // eslint-disable-next-line no-unused-vars -- the result is ignored on purpose, see `return false` below
       support = true;
     } // Remove dummy content
 
@@ -1609,7 +1611,6 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
       if (this._$mind) {
         var el;
         var rect;
-        var height;
 
         for (var i = 0, l = this._$mind.length; i < l; i++) {
           el = this._$mind[i];
@@ -1733,11 +1734,11 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
       $.extend(true, this.options, options);
 
       if (this.options.mind) {
-        this._$mind = $(this.options.mind);
+        this._$mind = Colibri.findBySelector(this.options.mind);
       }
 
       if (this.options.startAfterNode.enabled && this.options.startAfterNode.selector) {
-        this._$startAfterNode = $(this.options.startAfterNode.selector);
+        this._$startAfterNode = Colibri.findBySelector(this.options.startAfterNode.selector);
       }
     },
     setOptions: function setOptions(options) {
@@ -1961,12 +1962,11 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
 
 
       if (fixedPositioningContext) {
-        var context = this._getContext(); // if(context) {
+        // const context = this._getContext();
+        // if(context) {
         //     // There is a positioning context. Left should be according to the context.
         //     left = child.getBoundingClientRect().left - context.getBoundingClientRect().left;
         // } else {
-
-
         left = this._$child.offset().left; // }
       }
 
@@ -2127,7 +2127,8 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
       });
       window.addEventListener('mousewheel', this._proxied_onscroll, {
         passive: true
-      });
+      }); // eslint-disable-next-line kubio/no-unsafe-jquery-html -- window or documentElement, never from options
+
       $(this._toresize).on('resize.fixto', this._proxied_onresize);
     },
     _destroy: function _destroy() {
@@ -2195,7 +2196,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
 
 
   $.fn.fixTo = function (targetSelector, options) {
-    var $targets = $(targetSelector);
+    var $targets = Colibri.findBySelector(targetSelector);
     var i = 0;
     return this.each(function () {
       // Check the data of the element.
@@ -2271,7 +2272,7 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
     }
   };
 
-  var Component = function Component(element, options) {
+  var Component = function Component() {
     this.namespace = className;
     this.scrollingContainer = $('.edit-site-visual-editor');
     this.defaults = {
@@ -2369,15 +2370,20 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
         document.head.appendChild(this.$sheet);
       }
 
-      var paddingTop = this.overlapTarget.offsetHeight + 'px !important;';
-      this.$sheet.innerHTML = '.h-navigation-padding{padding-top:' + paddingTop + '}';
+      var paddingTop = this.overlapTarget.offsetHeight + 'px !important;'; // (the height as the editor keeps it too, `--kubio-navigation-padding`: what a part placed in the hero from
+      // the top of its content adds to stand below the navigation as the content does)
+
+      this.$sheet.innerHTML = '.h-navigation-padding{padding-top:' + paddingTop + '}:root{--kubio-navigation-padding:' + this.overlapTarget.offsetHeight + 'px}';
     },
     startSticky: function startSticky(data) {
       var self = this;
       this.$element.data('stickData', data);
       this.$element.fixTo('body', data); // console.warn('move ->', this.opts);
 
-      this.opts.sticky.prepare && this.prepareSticky();
+      if (this.opts.sticky.prepare) {
+        this.prepareSticky();
+      }
+
       this.$element.on('fixto-added.sticky', function () {
         self.$element.attr('data-in-sticky-state', true);
       });
@@ -2455,8 +2461,8 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
     moveElementsToSticky: function moveElementsToSticky() {
       var stickyEls = this.sticky.find('[data-placeholder]');
       var self = this;
-      stickyEls.each(function (index, el) {
-        $this = $(this);
+      stickyEls.each(function () {
+        var $this = $(this);
         var type = $this.attr('data-placeholder');
         var content = self.normal.find('[data-placeholder-provider=' + type + '] .h-column__content >');
         var stickyEquiv = $this;
@@ -2471,8 +2477,8 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
     moveElementsToNormal: function moveElementsToNormal() {
       var stickyEls = this.sticky.find('[data-placeholder]');
       var self = this;
-      stickyEls.each(function (index, el) {
-        $this = $(this);
+      stickyEls.each(function () {
+        var $this = $(this);
         var type = $this.attr('data-placeholder');
         var content = self.sticky.find('[data-placeholder=' + type + '] >');
         var equiv = self.normal.find('[data-placeholder-provider=' + type + '] .h-column__content');
@@ -2516,20 +2522,21 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
           fixToInstance.stop();
         }
       } else {
-        var data = this.$element.data();
+        var _data = this.$element.data();
 
-        if (!data) {
+        if (!_data) {
           return;
         }
 
-        var fixToInstance = data.fixtoInstance;
+        var _fixToInstance = _data.fixtoInstance;
 
-        if (!fixToInstance) {
+        if (!_fixToInstance) {
           return true;
         }
 
-        fixToInstance.refresh();
-        fixToInstance.start();
+        _fixToInstance.refresh();
+
+        _fixToInstance.start();
       }
     }
   };
@@ -2585,8 +2592,10 @@ window.Colibri = _kubio_scripts_src_base__WEBPACK_IMPORTED_MODULE_0__.ColibriFro
         document.head.appendChild(this.$sheet);
       }
 
-      var paddingTop = entries[0].target.offsetHeight + 'px !important;';
-      this.$sheet.innerHTML = '.h-navigation-padding{padding-top:' + paddingTop + '}';
+      var paddingTop = entries[0].target.offsetHeight + 'px !important;'; // (the height as the editor keeps it too, `--kubio-navigation-padding`: what a part placed in the hero from
+      // the top of its content adds to stand below the navigation as the content does)
+
+      this.$sheet.innerHTML = '.h-navigation-padding{padding-top:' + paddingTop + '}:root{--kubio-navigation-padding:' + entries[0].target.offsetHeight + 'px}';
     },
     resizeCallback: function resizeCallback() {
       this.computePadding();
@@ -2703,6 +2712,14 @@ var Slideshow = /*#__PURE__*/function (_ColibriFrontComponen) {
 
       if (this.$images.length <= 1) {
         return;
+      } // a block preview shows the first slide, still
+
+
+      if (this.isBlockPreview()) {
+        this.$images.each(function (index, image) {
+          _this2.$(image).css('zIndex', _this2.$images.length - index);
+        });
+        return;
       }
 
       this.$images.eq(0).addClass('current');
@@ -2750,11 +2767,14 @@ var Slideshow = /*#__PURE__*/function (_ColibriFrontComponen) {
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ BaseHandler)
 /* harmony export */ });
+/* harmony import */ var _safe_url__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./safe-url */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/safe-url.js");
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
 function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
 
 function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+
 
 var BaseHandler = /*#__PURE__*/function () {
   function BaseHandler(element, settings) {
@@ -2768,7 +2788,24 @@ var BaseHandler = /*#__PURE__*/function () {
 
   _createClass(BaseHandler, [{
     key: "ready",
-    value: function ready() {}
+    value: function ready() {} // The poster comes from the element's own data attributes, and it is
+    // written into a CSS url() value. Only an http(s) URL is used, and its
+    // quotes and backslashes are escaped so it can't close the url() and add
+    // declarations of its own.
+
+  }, {
+    key: "setPoster",
+    value: function setPoster() {
+      var poster = (0,_safe_url__WEBPACK_IMPORTED_MODULE_0__.safeMediaUrl)(this.settings.poster);
+
+      if (!poster) {
+        return;
+      }
+
+      this.element.style.backgroundImage = "url(\"".concat(poster.replace(/["\\]/g, function (_char) {
+        return '\\' + _char;
+      }), "\")");
+    }
   }, {
     key: "play",
     value: function play() {}
@@ -2877,7 +2914,8 @@ var Handlers = {
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ IframeHandler)
 /* harmony export */ });
-/* harmony import */ var _base_handler__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./base-handler */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/base-handler.js");
+/* harmony import */ var _base_handler__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./base-handler */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/base-handler.js");
+/* harmony import */ var _safe_url__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./safe-url */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/safe-url.js");
 function _typeof(obj) { "@babel/helpers - typeof"; if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -2909,6 +2947,7 @@ function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.g
  */
 
 
+
 var IframeHandler = /*#__PURE__*/function (_BaseHandler) {
   _inherits(IframeHandler, _BaseHandler);
 
@@ -2928,16 +2967,15 @@ var IframeHandler = /*#__PURE__*/function (_BaseHandler) {
     value: function ready() {
       var _this2 = this;
 
-      if (this.settings.poster) {
-        this.element.style.backgroundImage = "url(\"".concat(this.settings.poster, "\")");
-      }
+      this.setPoster();
+      var videoUrl = (0,_safe_url__WEBPACK_IMPORTED_MODULE_0__.safeMediaUrl)(this.settings.videoUrl);
 
-      if (!this.settings.videoUrl) {
+      if (!videoUrl) {
         return;
       }
 
       var iframe = document.createElement('iframe');
-      iframe.src = this.settings.videoUrl;
+      iframe.src = videoUrl;
       iframe.style.opacity = '0';
       iframe.addEventListener('load', function () {
         _this2.loaded();
@@ -2983,7 +3021,7 @@ var IframeHandler = /*#__PURE__*/function (_BaseHandler) {
   }]);
 
   return IframeHandler;
-}(_base_handler__WEBPACK_IMPORTED_MODULE_0__["default"]);
+}(_base_handler__WEBPACK_IMPORTED_MODULE_1__["default"]);
 
 
 
@@ -2999,7 +3037,8 @@ var IframeHandler = /*#__PURE__*/function (_BaseHandler) {
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ NativeHandler)
 /* harmony export */ });
-/* harmony import */ var _base_handler__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./base-handler */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/base-handler.js");
+/* harmony import */ var _base_handler__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./base-handler */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/base-handler.js");
+/* harmony import */ var _safe_url__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./safe-url */ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/safe-url.js");
 function _typeof(obj) { "@babel/helpers - typeof"; if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -3021,6 +3060,7 @@ function _assertThisInitialized(self) { if (self === void 0) { throw new Referen
 function _isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); return true; } catch (e) { return false; } }
 
 function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
 
 
 
@@ -3048,11 +3088,10 @@ var NativeHandler = /*#__PURE__*/function (_BaseHandler) {
     value: function ready() {
       var _this2 = this;
 
-      if (this.settings.poster) {
-        this.element.style.backgroundImage = "url(\"".concat(this.settings.poster, "\")");
-      }
+      this.setPoster();
+      var videoUrl = (0,_safe_url__WEBPACK_IMPORTED_MODULE_0__.safeMediaUrl)(this.settings.videoUrl);
 
-      if (!this.settings.videoUrl) {
+      if (!videoUrl) {
         return;
       }
 
@@ -3083,7 +3122,7 @@ var NativeHandler = /*#__PURE__*/function (_BaseHandler) {
       });
       this.video = video;
       this.setVideo(video);
-      video.src = this.settings.videoUrl;
+      video.src = videoUrl;
     }
   }, {
     key: "pause",
@@ -3110,7 +3149,52 @@ var NativeHandler = /*#__PURE__*/function (_BaseHandler) {
   }]);
 
   return NativeHandler;
-}(_base_handler__WEBPACK_IMPORTED_MODULE_0__["default"]);
+}(_base_handler__WEBPACK_IMPORTED_MODULE_1__["default"]);
+
+
+
+/***/ }),
+
+/***/ "./kubio-plugin/src/packages/scripts/src/background/video/handlers/safe-url.js":
+/*!*************************************************************************************!*\
+  !*** ./kubio-plugin/src/packages/scripts/src/background/video/handlers/safe-url.js ***!
+  \*************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "safeMediaUrl": () => (/* binding */ safeMediaUrl)
+/* harmony export */ });
+// `videoUrl` and `poster` are merged in from the element's own data attributes
+// ( data-video, data-poster, data-kubio-settings ), so they carry whatever was
+// stored in the markup, and kses never checks the scheme of a data-* value.
+// A media source is only ever fetched over http(s), so only those two schemes
+// are kept: a stored `javascript:` URL can't run in the page, and a `data:`
+// one can't bring its own document into an iframe. URL() also normalises case
+// and stray whitespace / control characters before the protocol is read, and
+// resolves a relative URL against the page.
+var allowedProtocols = ['http:', 'https:'];
+
+var safeMediaUrl = function safeMediaUrl(url) {
+  // No URL at all stays no URL: URL() would resolve `undefined` / `null` to
+  // a real `<page>/undefined` address, which is http and truthy, and the
+  // callers treat an empty result as "nothing to set".
+  if (!url || typeof url !== 'string') {
+    return '';
+  }
+
+  try {
+    var resolved = new URL(String(url), window.location.href);
+
+    if (allowedProtocols.indexOf(resolved.protocol) === -1) {
+      return '';
+    }
+
+    return resolved.href;
+  } catch (error) {
+    return '';
+  }
+};
 
 
 
@@ -3178,9 +3262,7 @@ var YouTubeHandler = /*#__PURE__*/function (_BaseHandler) {
     value: function ready() {
       var _this2 = this;
 
-      if (this.settings.poster) {
-        this.element.style.backgroundImage = "url(\"".concat(this.settings.poster, "\")");
-      }
+      this.setPoster();
 
       if ('YT' in window) {
         window.YT.ready(function () {
@@ -3238,7 +3320,7 @@ var YouTubeHandler = /*#__PURE__*/function (_BaseHandler) {
               e.target.playVideo();
             }
           },
-          onError: function onError(e) {
+          onError: function onError() {
             _this3.player.getIframe().style.display = 'none';
           }
         },
@@ -3281,8 +3363,7 @@ var YouTubeHandler = /*#__PURE__*/function (_BaseHandler) {
   }, {
     key: "loadVideo",
     value: function loadVideo() {
-      var video = document.createElement('div'),
-          YT = window.YT;
+      var video = document.createElement('div');
       this.setVideo(video);
       this.player = new window.YT.Player(video, this.getYTOptions());
     }
@@ -3343,7 +3424,7 @@ var YouTubeHandler = /*#__PURE__*/function (_BaseHandler) {
   }, {
     key: "isPaused",
     value: function isPaused() {
-      return YT.PlayerState.PAUSED === this.player.getPlayerState();
+      return window.YT.PlayerState.PAUSED === this.player.getPlayerState();
     }
   }, {
     key: "loaded",
@@ -3391,6 +3472,12 @@ var YouTubeHandler = /*#__PURE__*/function (_BaseHandler) {
 /* harmony import */ var _base__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../base */ "./kubio-plugin/src/packages/scripts/src/base/index.js");
 function _typeof(obj) { "@babel/helpers - typeof"; if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) { symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); } keys.push.apply(keys, symbols); } return keys; }
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
 function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
@@ -3435,16 +3522,47 @@ var VideoBackground = /*#__PURE__*/function (_ColibriFrontComponen) {
 
       this.debouncedSetPosition = jQuery.debounce(this.updateVideoBackground.bind(this), 100);
 
-      this.resizeObserve = function (e) {
+      this.resizeObserve = function () {
         _this.debouncedSetPosition();
       };
 
       this.resizeObserver = new window.ResizeObserver(this.resizeObserve);
     }
   }, {
+    key: "beforeStart",
+    value: function beforeStart() {
+      var _this2 = this;
+
+      if (!this.isBlockEditor() || !this.$element.length) {
+        return;
+      }
+
+      var debouncedUpdate = jQuery.debounce(function () {
+        _this2.updateOpts(_objectSpread({}, _this2.$element[0].dataset));
+
+        _this2.restart();
+      }, 100); // observe data-* attributes changes on this.$element[ 0 ]
+
+      var observer = new MutationObserver(function (mutations) {
+        mutations.forEach(function (mutation) {
+          if (mutation.type === 'attributes') {
+            debouncedUpdate();
+          }
+        });
+      });
+      observer.observe(this.$element[0], {
+        attributes: true,
+        attributeFilter: ['data-video', 'data-mime-type', 'data-poster', 'data-position-x', 'data-position-y']
+      }); // remove observer on destroy
+
+      this.$element.on('remove', function () {
+        observer.disconnect();
+      });
+    }
+  }, {
     key: "generateVideo",
     value: function generateVideo() {
-      var _this2 = this;
+      var _this3 = this;
 
       for (var handle in _handlers_handlers__WEBPACK_IMPORTED_MODULE_0__["default"]) {
         if (_handlers_handlers__WEBPACK_IMPORTED_MODULE_0__["default"].hasOwnProperty(handle) && _handlers_handlers__WEBPACK_IMPORTED_MODULE_0__["default"][handle].test(this.videoData)) {
@@ -3459,20 +3577,14 @@ var VideoBackground = /*#__PURE__*/function (_ColibriFrontComponen) {
       }
 
       this.handler.onLoad(function () {
-        // this.$element.children('iframe,video').addClass('h-hide-sm-force');
-        _this2.debouncedSetPosition();
+        _this3.debouncedSetPosition();
 
-        _this2.handler.onResize(function () {
-          return _this2.debouncedSetPosition();
+        _this3.handler.onResize(function () {
+          return _this3.debouncedSetPosition();
         });
 
-        _this2.resizeObserver.observe(_this2.handler.element);
+        _this3.resizeObserver.observe(_this3.handler.element);
       });
-
-      if (window.hop) {
-        window.addResizeListener(this.$element.closest('.background-wrapper').parent()[0], this.debouncedSetPosition);
-        this.debouncedSetPosition();
-      }
     }
   }, {
     key: "stopVideo",
@@ -3500,7 +3612,7 @@ var VideoBackground = /*#__PURE__*/function (_ColibriFrontComponen) {
   }, {
     key: "setPosition",
     value: function setPosition() {
-      var _this3 = this;
+      var _this4 = this;
 
       this.handler.pause();
 
@@ -3519,12 +3631,17 @@ var VideoBackground = /*#__PURE__*/function (_ColibriFrontComponen) {
       });
       this.$element.addClass('visible');
       setTimeout(function () {
-        _this3.handler.play();
+        _this4.handler.play();
       }, 100);
     }
   }, {
     key: "start",
     value: function start() {
+      // a block preview keeps the poster, the video is not loaded
+      if (this.isBlockPreview()) {
+        return;
+      }
+
       this.videoData = {
         mimeType: this.opts.mimeType,
         videoUrl: this.opts.video
@@ -3589,13 +3706,10 @@ var ColibriFrontComponent = /*#__PURE__*/function () {
     this.utils = new _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].Utils();
     this.detect = new _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].Detect();
     this.init();
-    _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].apply(this, arguments);
+    _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].apply(this, [element, options]);
+    _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].extendClassInstance(this);
+    this.beforeStart();
     this.start();
-
-    if (this.isCustomizerPreview()) {
-      this.wpCustomize(wp.customize);
-    }
-
     return this;
   }
 
@@ -3603,25 +3717,17 @@ var ColibriFrontComponent = /*#__PURE__*/function () {
     key: "init",
     value: function init() {}
   }, {
+    key: "beforeStart",
+    value: function beforeStart() {}
+  }, {
     key: "isCustomizerPreview",
     value: function isCustomizerPreview() {
       return _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].isCustomizerPreview();
     }
   }, {
-    key: "wpCustomize",
-    value: function wpCustomize(api) {}
-  }, {
-    key: "wpSettingBind",
-    value: function wpSettingBind(setting_id, callback) {
-      window.wp.customize(setting_id, function (setting) {
-        setting.bind(callback);
-      });
-    }
-  }, {
-    key: "updateData",
-    value: function updateData(data) {
-      this.opts = jQuery.extend({}, this.opts, data);
-      this.restart();
+    key: "isBlockEditor",
+    value: function isBlockEditor() {
+      return _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].isBlockEditor();
     }
   }, {
     key: "restart",
@@ -3653,7 +3759,10 @@ var ColibriFrontComponent = /*#__PURE__*/function () {
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
+/* harmony import */ var _find_by_selector__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../find-by-selector */ "./kubio-plugin/src/packages/scripts/src/find-by-selector.js");
 function _typeof(obj) { "@babel/helpers - typeof"; if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+
 
 function ColibriBase() {
   var $ = jQuery;
@@ -3716,21 +3825,19 @@ function ColibriBase() {
       this.settings = this.$element.data(settingsAttr) || {};
       this.opts = $.extend(true, {}, this.defaults, $.fn[libPrefix + this.namespace].options, elementData, this.settings, options); // `target` is merged in from the element's own data attributes --
       // `data-target` and the `target` key of `data-kubio-settings` --
-      // so it carries whatever was stored in the markup. `$( string )`
-      // builds a string starting with `<` as HTML, which runs inline
-      // handlers; `.find()` only ever evaluates it as a selector, and
-      // an unparsable one leaves the component without a target.
+      // so it carries whatever was stored in the markup: look it up with
+      // findBySelector(), never `$( string )`. An unparsable selector
+      // leaves the component without a target.
 
       this.$target = null;
 
       if (typeof this.opts.target === 'string') {
-        try {
-          this.$target = $(document).find(this.opts.target);
-        } catch (error) {
-          this.$target = null;
-        }
+        this.$target = (0,_find_by_selector__WEBPACK_IMPORTED_MODULE_0__.findBySelector)(this.opts.target, null);
       }
-    };
+    }; // for theme code and scripts that can't import @kubio/scripts
+
+
+    Colibri.findBySelector = _find_by_selector__WEBPACK_IMPORTED_MODULE_0__.findBySelector;
 
     Colibri.getScrollingElement = function () {
       var element = window;
@@ -3751,10 +3858,18 @@ function ColibriBase() {
 
       //the block library is added because of this https://mantis.iconvert.pro/view.php?id=54821. Some hosting providers add the blockEditor package in the frontend
       return !!((_top = top) !== null && _top !== void 0 && (_top$wp = _top.wp) !== null && _top$wp !== void 0 && _top$wp.blockEditor) && ((_top2 = top) === null || _top2 === void 0 ? void 0 : (_top2$kubio = _top2.kubio) === null || _top2$kubio === void 0 ? void 0 : _top2$kubio.blockLibrary);
+    }; // Block previews ( the structure panel, the Kubio Library, the inserter, patterns ) render in an iframe whose
+    // <html> the block editor marks, or inline ( useBlockPreview ). Slideshows, videos and autoplay stay still there.
+
+
+    Colibri.isBlockPreview = function (element) {
+      var _element$closest;
+
+      return !!(element !== null && element !== void 0 && (_element$closest = element.closest) !== null && _element$closest !== void 0 && _element$closest.call(element, '.block-editor-block-preview__content-iframe, .block-editor-block-preview__live-content'));
     }; // Core Functionality
 
 
-    Colibri.prototype = {
+    var ColibriPrototype = {
       updateOpts: function updateOpts(updatedData) {
         var newSetting = this.$element.attr('data-' + settingsAttr);
 
@@ -3771,6 +3886,11 @@ function ColibriBase() {
       },
       hasTarget: function hasTarget() {
         return !(this.$target === null);
+      },
+      isBlockPreview: function isBlockPreview() {
+        var _this$$element;
+
+        return Colibri.isBlockPreview((_this$$element = this.$element) === null || _this$$element === void 0 ? void 0 : _this$$element[0]);
       },
       callback: function callback(type) {
         var args = [].slice.call(arguments).splice(1); // on element callback
@@ -3807,6 +3927,15 @@ function ColibriBase() {
         }
 
         return typeof value === 'undefined' ? args : value;
+      }
+    };
+    Colibri.prototype = ColibriPrototype;
+
+    Colibri.extendClassInstance = function (thisObj) {
+      for (var method in ColibriPrototype) {
+        if (ColibriPrototype.hasOwnProperty(method)) {
+          thisObj[method] = ColibriPrototype[method].bind(thisObj);
+        }
       }
     };
   })();
@@ -4119,7 +4248,7 @@ function ColibriBase() {
         return $(window).width() <= 768;
       },
       isTabletScreen: function isTabletScreen() {
-        return $(window).width() >= 768 && $(window).width() <= 1024;
+        return $(window).width() > 768 && $(window).width() <= 1024;
       },
       isDesktopScreen: function isDesktopScreen() {
         return $(window).width() > 1024;
@@ -4218,174 +4347,142 @@ _colibri__WEBPACK_IMPORTED_MODULE_0__["default"].registerPlugin = function (name
 /***/ (() => {
 
 /**
- * Detect Element Resize
+ * window.addResizeListener( element, fn ) / window.removeResizeListener( element, fn ): calls fn when the element
+ * changes size ( the navigation, the slider, the parallax and the video backgrounds use it ).
  *
- * https://github.com/sdecima/javascript-detect-element-resize
- * Sebastian Decima
- *
- * version: 0.5.3
+ * It was the detect-element-resize polyfill ( scroll triggers added inside each element, their scroll positions read
+ * and set on each check: forced layouts on page and editor load ). A ResizeObserver does the same now.
  */
-var attachEvent = document.attachEvent,
-    stylesCreated = false;
+var elementsData = new WeakMap(); // the element of a jQuery object too ( some callers pass one )
 
-function resetTriggers(element) {
-  var triggers = element.__resizeTriggers__,
-      expand = triggers.firstElementChild,
-      contract = triggers.lastElementChild,
-      expandChild = expand.firstElementChild;
-  contract.scrollLeft = contract.scrollWidth;
-  contract.scrollTop = contract.scrollHeight;
-  expandChild.style.width = expand.offsetWidth + 1 + 'px';
-  expandChild.style.height = expand.offsetHeight + 1 + 'px';
-  expand.scrollLeft = expand.scrollWidth;
-  expand.scrollTop = expand.scrollHeight;
-}
-
-function checkTriggers(element) {
-  return element.offsetWidth != element.__resizeLast__.width || element.offsetHeight != element.__resizeLast__.height;
-}
-
-function scrollListener(e) {
-  var element = this;
-  resetTriggers(this);
-
-  if (this.__resizeRAF__) {
-    cancelFrame(this.__resizeRAF__);
-  }
-
-  this.__resizeRAF__ = requestFrame(function () {
-    if (checkTriggers(element)) {
-      element.__resizeLast__.width = element.offsetWidth;
-      element.__resizeLast__.height = element.offsetHeight;
-
-      element.__resizeListeners__.forEach(function (fn) {
-        fn.call(element, e);
-      });
-    }
-  });
-}
-
-if (!attachEvent) {
-  var requestFrame = function () {
-    var raf = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame || function (fn) {
-      return window.setTimeout(fn, 20);
-    };
-
-    return function (fn) {
-      return raf(fn);
-    };
-  }();
-
-  var cancelFrame = function () {
-    var cancel = window.cancelAnimationFrame || window.mozCancelAnimationFrame || window.webkitCancelAnimationFrame || window.clearTimeout;
-    return function (id) {
-      return cancel(id);
-    };
-  }();
-  /* Detect CSS Animations support to detect element display/re-attach */
-
-
-  var animation = false,
-      animationstring = 'animation',
-      keyframeprefix = '',
-      animationstartevent = 'animationstart',
-      domPrefixes = 'Webkit Moz O ms'.split(' '),
-      startEvents = 'webkitAnimationStart animationstart oAnimationStart MSAnimationStart'.split(' '),
-      pfx = '';
-  {
-    var elm = document.createElement('fakeelement');
-
-    if (elm.style.animationName !== undefined) {
-      animation = true;
-    }
-
-    if (animation === false) {
-      for (var i = 0; i < domPrefixes.length; i++) {
-        if (elm.style[domPrefixes[i] + 'AnimationName'] !== undefined) {
-          pfx = domPrefixes[i];
-          animationstring = pfx + 'Animation';
-          keyframeprefix = '-' + pfx.toLowerCase() + '-';
-          animationstartevent = startEvents[i];
-          animation = true;
-          break;
-        }
-      }
-    }
-  }
-  var animationName = 'resizeanim';
-  var animationKeyframes = '@' + keyframeprefix + 'keyframes ' + animationName + ' { from { opacity: 0; } to { opacity: 0; } } ';
-  var animationStyle = keyframeprefix + 'animation: 1ms ' + animationName + '; ';
-}
-
-function createStyles() {
-  if (!stylesCreated) {
-    //opacity:0 works around a chrome bug https://code.google.com/p/chromium/issues/detail?id=286360
-    var css = (animationKeyframes ? animationKeyframes : '') + '.resize-triggers { ' + (animationStyle ? animationStyle : '') + 'visibility: hidden; opacity: 0; } ' + '.resize-triggers, .resize-triggers > div, .contract-trigger:before { content: " "; display: block; position: absolute; top: 0; left: 0; height: 100%; width: 100%; overflow: hidden; } .resize-triggers > div { background: #eee; overflow: auto; } .contract-trigger:before { width: 200%; height: 200%; }',
-        head = document.head || document.getElementsByTagName('head')[0],
-        style = document.createElement('style');
-    style.type = 'text/css';
-
-    if (style.styleSheet) {
-      style.styleSheet.cssText = css;
-    } else {
-      style.appendChild(document.createTextNode(css));
-    }
-
-    head.appendChild(style);
-    stylesCreated = true;
-  }
-}
-
-window.addResizeListener = function (element, fn) {
-  if (attachEvent) {
-    element.attachEvent('onresize', fn);
-  } else {
-    if (!element.__resizeTriggers__) {
-      if (getComputedStyle(element).position == 'static') {
-        element.style.position = 'relative';
-      }
-
-      createStyles();
-      element.__resizeLast__ = {};
-      element.__resizeListeners__ = [];
-      (element.__resizeTriggers__ = document.createElement('div')).className = 'resize-triggers';
-      element.__resizeTriggers__.innerHTML = '<div class="expand-trigger"><div></div></div>' + '<div class="contract-trigger"></div>';
-      element.appendChild(element.__resizeTriggers__);
-      resetTriggers(element);
-      element.addEventListener('scroll', scrollListener, {
-        passive: true
-      });
-      /* Listen for a css animation to detect element display/re-attach */
-
-      if (animationstartevent) {
-        element.__resizeTriggers__.addEventListener(animationstartevent, function (e) {
-          if (e.animationName == animationName) {
-            resetTriggers(element);
-          }
-        });
-      }
-    }
-
-    element.__resizeListeners__.push(fn);
-  }
+var toElement = function toElement(element) {
+  return element !== null && element !== void 0 && element.jquery ? element[0] : element;
 };
 
-window.removeResizeListener = function (element, fn) {
-  if (attachEvent) {
-    element.detachEvent('onresize', fn);
-  } else {
-    if (!(element && element.__resizeListeners__ && element.__resizeTriggers__)) {
+var resizeObserver = window.ResizeObserver ? new window.ResizeObserver(function (entries) {
+  entries.forEach(function (entry) {
+    var _entry$borderBoxSize;
+
+    var element = entry.target;
+    var data = elementsData.get(element);
+
+    if (!data) {
+      return;
+    } // the border box, as offsetWidth / offsetHeight ( what the polyfill compared )
+
+
+    var box = (_entry$borderBoxSize = entry.borderBoxSize) === null || _entry$borderBoxSize === void 0 ? void 0 : _entry$borderBoxSize[0];
+    var width = box ? box.inlineSize : element.offsetWidth;
+    var height = box ? box.blockSize : element.offsetHeight;
+
+    if (width === data.width && height === data.height) {
       return;
     }
 
-    element.__resizeListeners__.splice(element.__resizeListeners__.indexOf(fn), 1);
+    data.width = width;
+    data.height = height;
+    data.listeners.slice().forEach(function (fn) {
+      return fn.call(element, entry);
+    });
+  });
+}) : null;
 
-    if (!element.__resizeListeners__.length) {
-      element.removeEventListener('scroll', scrollListener);
-      element.__resizeTriggers__ = !element.removeChild(element.__resizeTriggers__);
+window.addResizeListener = function (element, fn) {
+  element = toElement(element);
+
+  if (!element || !resizeObserver) {
+    return;
+  }
+
+  var data = elementsData.get(element);
+
+  if (!data) {
+    // the polyfill made static elements relative ( for its triggers ): kept, styles may rely on it
+    if (element.ownerDocument.defaultView.getComputedStyle(element).position === 'static') {
+      element.style.position = 'relative';
     }
+
+    data = {
+      listeners: [],
+      width: null,
+      height: null
+    };
+    elementsData.set(element, data);
+    resizeObserver.observe(element);
+  }
+
+  data.listeners.push(fn);
+};
+
+window.removeResizeListener = function (element, fn) {
+  element = toElement(element);
+  var data = element && elementsData.get(element);
+
+  if (!data) {
+    return;
+  }
+
+  var index = data.listeners.indexOf(fn);
+
+  if (index !== -1) {
+    data.listeners.splice(index, 1);
+  }
+
+  if (!data.listeners.length) {
+    resizeObserver.unobserve(element);
+    elementsData["delete"](element);
   }
 };
+
+/***/ }),
+
+/***/ "./kubio-plugin/src/packages/scripts/src/find-by-selector.js":
+/*!*******************************************************************!*\
+  !*** ./kubio-plugin/src/packages/scripts/src/find-by-selector.js ***!
+  \*******************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "findBySelector": () => (/* binding */ findBySelector)
+/* harmony export */ });
+function _typeof(obj) { "@babel/helpers - typeof"; if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+/**
+ * Look up elements from a component option without ever building HTML.
+ *
+ * Component options come from markup: the autoloader starts a component on any [data-kubio-component] element ( user
+ * content too ) and deep merges its data-* attributes and data-kubio-settings into the options. `$( string )` builds a
+ * string whose first non-space character is `<` as HTML and runs its inline handlers ( `<img src=x onerror=…>` );
+ * `$( document ).find( string )` only ever evaluates it as a selector.
+ *
+ * @param {string|Element|Array<Element>|Object} value    A selector string, an Element, a jQuery set or an array of Elements.
+ * @param {?Object}                              fallback What an invalid selector or any other value gives; an empty set by default.
+ * @return {?Object} The matched elements ( a jQuery set ), or `fallback`.
+ */
+function findBySelector(value, fallback) {
+  var $ = window.jQuery;
+  var none = arguments.length > 1 ? fallback : $();
+
+  if (typeof value === 'string') {
+    try {
+      return $(document).find(value);
+    } catch (error) {
+      return none;
+    }
+  }
+
+  if (value instanceof $ || isElement(value) || Array.isArray(value) && value.every(isElement)) {
+    // eslint-disable-next-line kubio/no-unsafe-jquery-html -- a jQuery set or Elements, checked above
+    return $(value);
+  }
+
+  return none;
+}
+
+function isElement(value) {
+  return !!value && _typeof(value) === 'object' && (value.nodeType === 1 || value.nodeType === 9 || value === window);
+}
 
 /***/ }),
 
@@ -4403,7 +4500,10 @@ window.removeResizeListener = function (element, fn) {
 (function ($) {
   if (!$.throttle) {
     $.throttle = function (fn, threshhold, scope) {
-      threshhold || (threshhold = 250);
+      if (!threshhold) {
+        threshhold = 250;
+      }
+
       var last, deferTimer;
       return function () {
         var context = scope || this;
@@ -4449,11 +4549,11 @@ window.removeResizeListener = function (element, fn) {
 
   if (!$.event.special.tap) {
     $.event.special.tap = {
-      setup: function setup(data, namespaces) {
+      setup: function setup() {
         var $elem = $(this);
         $elem.on('touchstart', $.event.special.tap.handler).on('touchmove', $.event.special.tap.handler).on('touchend', $.event.special.tap.handler);
       },
-      teardown: function teardown(namespaces) {
+      teardown: function teardown() {
         var $elem = $(this);
         $elem.off('touchstart', $.event.special.tap.handler).off('touchmove', $.event.special.tap.handler).off('touchend', $.event.special.tap.handler);
       },
@@ -4479,7 +4579,7 @@ window.removeResizeListener = function (element, fn) {
         return null;
       }
 
-      var observer = new IntersectionObserver(function (entries, observer) {
+      var observer = new window.IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           callback(entry.intersectionRatio > 0);
         });
@@ -4588,7 +4688,7 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
   }
 
   function changeUrlHash(hash, timeout) {
-    if (hash === location.hash.replace('#', '') || hash === 'page-top' && '' === location.hash.replace('#', '')) {
+    if (hash === window.location.hash.replace('#', '') || hash === 'page-top' && '' === window.location.hash.replace('#', '')) {
       return;
     }
 
@@ -4603,8 +4703,8 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
         hash = ' ';
       }
 
-      if (history && history.replaceState) {
-        history.replaceState({}, '', hash);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', hash);
       }
     }, timeout || 100);
     /* safari issue fixed by throtteling the event */
@@ -4623,9 +4723,9 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
       easing: 'linear',
       complete: function complete() {
         // check for any updates
-        var scrollToValue = getScrollToValue(elData);
+        var updatedScrollToValue = getScrollToValue(elData);
         $('html, body').animate({
-          scrollTop: scrollToValue
+          scrollTop: updatedScrollToValue
         }, {
           easing: 'linear',
           duration: 100,
@@ -4639,7 +4739,7 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
   }
 
   function getPageBaseUrl() {
-    return [location.protocol, '//', location.host, location.pathname].join('');
+    return [window.location.protocol, '//', window.location.host, window.location.pathname].join('');
   }
 
   function fallbackUrlParse(url) {
@@ -4662,14 +4762,15 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
   }
 
   function getTargetForEl(element) {
-    var targetId = (element.attr('href') || '').split('#').pop(),
-        hrefBase = getABaseUrl(element),
-        target = null,
+    var hrefBase = getABaseUrl(element),
         pageURL = getPageBaseUrl();
 
     if (hrefBase.length && hrefBase !== pageURL) {
-      return target;
+      return null;
     }
+
+    var targetId = (element.attr('href') || '').split('#').pop();
+    var target = null;
 
     if (targetId.trim().length) {
       try {
@@ -4702,12 +4803,12 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
       }
     }, options);
     elements.each(function () {
-      var element = $(this); //if the target options is not set or the href is not for the same page don't add smoothscroll
-
+      //if the target options is not set or the href is not for the same page don't add smoothscroll
       if (!options.target && !linksDefineSamePage(document.location.href, this.href)) {
         return;
       }
 
+      var element = $(this);
       var target = options.target || getTargetForEl(element);
 
       if (target && target.length && !target.attr('skip-smooth-scroll')) {
@@ -4751,7 +4852,8 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
       return;
     }
 
-    var elements = $(this);
+    var elements = $(this); // eslint-disable-next-line no-restricted-syntax -- jQuery runtime, no React instance id here
+
     var id = 'spy-' + parseInt(Date.now() * Math.random());
     elements.each(function () {
       var element = $(this);
@@ -4846,7 +4948,7 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
 (function ($, Colibri) {
   var className = 'masonry';
 
-  var Component = function Component(element, options) {
+  var Component = function Component() {
     this.namespace = className;
     this.defaults = {}; // Parent Constructor
 
@@ -4903,6 +5005,7 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
             try {
               masonry.data().masonry.layout();
             } catch (e) {
+              // eslint-disable-next-line no-console
               console.error(e);
             }
           }
@@ -4973,13 +5076,14 @@ var linksDefineSamePage = function linksDefineSamePage(link1, link2) {
     },
     addResizeObserver: function addResizeObserver() {
       var self = this;
-      this.resizeObserver = new ResizeObserver(function (entries) {
+      this.resizeObserver = new ResizeObserver(function () {
         if (self.resizeCount === 0) {
           self.resizeCount++;
           return;
-        }
+        } // once the resize ends, not on every frame of it ( the masonry is made again and laid out )
 
-        self.restart();
+
+        self.bindedRestart();
       });
     },
     loadImages: function loadImages() {}

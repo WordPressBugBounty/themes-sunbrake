@@ -42,7 +42,7 @@ wp_localize_script(
 
 <div class="sunbrake-admin-big-notice--container">
 	<div class="logo-holder">
-        <h2><?php echo sprintf(__("Choose one of the %s predefined designs to start with:", 'sunbrake'), ucfirst(get_stylesheet())); ?></h2>
+        <h2><?php echo sprintf(__("Choose one of the %s predefined designs to start with:", 'sunbrake'), esc_html( sunbrake_theme()->getName() )); ?></h2>
 	</div>
 	<div class="content-holder">
 		<ul class="predefined-front-pages">
